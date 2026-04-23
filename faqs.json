@@ -1,0 +1,77 @@
+[
+  {
+    "id": 1,
+    "question": "What is your return policy?",
+    "answer": "We offer a 30-day return policy on all products. Items must be in original condition with tags attached. To initiate a return, contact our support team with your order number."
+  },
+  {
+    "id": 2,
+    "question": "How long does shipping take?",
+    "answer": "Standard shipping takes 5-7 business days. Express shipping (2-3 business days) is available for an additional fee. International orders may take 10-15 business days."
+  },
+  {
+    "id": 3,
+    "question": "How can I track my order?",
+    "answer": "Once your order ships, you'll receive a confirmation email with a tracking number. You can use this number on our website or the carrier's website to track your package in real-time."
+  },
+  {
+    "id": 4,
+    "question": "Do you offer free shipping?",
+    "answer": "Yes! We offer free standard shipping on all orders over $50. Orders below $50 have a flat shipping fee of $5.99."
+  },
+  {
+    "id": 5,
+    "question": "How do I cancel my order?",
+    "answer": "Orders can be cancelled within 24 hours of placement. After that, the order may have already been processed. Please contact our support team immediately at support@example.com."
+  },
+  {
+    "id": 6,
+    "question": "What payment methods do you accept?",
+    "answer": "We accept all major credit cards (Visa, MasterCard, American Express), PayPal, Apple Pay, and Google Pay. All transactions are secured with SSL encryption."
+  },
+  {
+    "id": 7,
+    "question": "Is my personal information safe?",
+    "answer": "Absolutely. We use industry-standard SSL encryption to protect your data. We never sell or share your personal information with third parties. See our Privacy Policy for full details."
+  },
+  {
+    "id": 8,
+    "question": "How do I reset my password?",
+    "answer": "Click 'Forgot Password' on the login page, enter your email address, and we'll send you a reset link. The link expires after 24 hours for security purposes."
+  },
+  {
+    "id": 9,
+    "question": "Can I change my shipping address after placing an order?",
+    "answer": "You can change your shipping address within 1 hour of placing the order. After that, please contact our support team right away. We'll do our best to update it before shipment."
+  },
+  {
+    "id": 10,
+    "question": "Do you have a loyalty or rewards program?",
+    "answer": "Yes! Our rewards program lets you earn 1 point for every $1 spent. Every 100 points = $5 discount. Sign up for free in your account dashboard to start earning today."
+  },
+  {
+    "id": 11,
+    "question": "How do I contact customer support?",
+    "answer": "You can reach our support team via email at support@example.com, live chat on our website (Mon-Fri, 9am-6pm EST), or call us at 1-800-123-4567."
+  },
+  {
+    "id": 12,
+    "question": "Are your products eco-friendly?",
+    "answer": "We are committed to sustainability. Many of our products use recycled materials, and our packaging is 100% biodegradable. We are working toward becoming fully carbon-neutral by 2026."
+  },
+  {
+    "id": 13,
+    "question": "Do you offer gift wrapping?",
+    "answer": "Yes, we offer gift wrapping for $3.99 per item. You can add a personalized message as well. Select the gift wrap option on the product page or at checkout."
+  },
+  {
+    "id": 14,
+    "question": "What is your warranty policy?",
+    "answer": "All products come with a 1-year manufacturer's warranty against defects. Extended warranty plans (2-3 years) are available for purchase at checkout."
+  },
+  {
+    "id": 15,
+    "question": "Can I exchange a product instead of returning it?",
+    "answer": "Yes, exchanges are welcome within 30 days of purchase. Visit our Exchange Portal or contact support to begin the exchange process. Shipping for exchanges is free."
+  }
+]

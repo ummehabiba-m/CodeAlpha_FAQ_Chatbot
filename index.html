@@ -1,0 +1,605 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FAQ Chatbot</title>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:        #0d0f14;
+      --surface:   #151820;
+      --surface2:  #1c2030;
+      --border:    #252a3a;
+      --accent:    #4f8eff;
+      --accent2:   #7b5cf0;
+      --green:     #2dd4a0;
+      --text:      #e8ecf4;
+      --muted:     #6b7494;
+      --user-bg:   linear-gradient(135deg, #4f8eff 0%, #7b5cf0 100%);
+      --bot-bg:    #1c2030;
+      --shadow:    0 8px 32px rgba(0,0,0,0.5);
+      --radius:    16px;
+    }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 24px 16px;
+      background-image:
+        radial-gradient(ellipse 60% 40% at 20% 10%, rgba(79,142,255,0.07) 0%, transparent 60%),
+        radial-gradient(ellipse 50% 40% at 80% 90%, rgba(123,92,240,0.07) 0%, transparent 60%);
+    }
+
+    /* ── Header ── */
+    header {
+      width: 100%;
+      max-width: 860px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 28px;
+    }
+
+    .logo {
+      width: 48px; height: 48px;
+      background: linear-gradient(135deg, #4f8eff, #7b5cf0);
+      border-radius: 14px;
+      display: grid;
+      place-items: center;
+      font-size: 22px;
+      box-shadow: 0 0 24px rgba(79,142,255,0.35);
+    }
+
+    .header-text h1 {
+      font-family: 'Syne', sans-serif;
+      font-size: 1.5rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .header-text p {
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .status-dot {
+      margin-left: auto;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 0.78rem;
+      color: var(--green);
+    }
+
+    .status-dot::before {
+      content: '';
+      width: 8px; height: 8px;
+      background: var(--green);
+      border-radius: 50%;
+      animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50%       { opacity: 0.5; transform: scale(1.4); }
+    }
+
+    /* ── Main Layout ── */
+    .main {
+      width: 100%;
+      max-width: 860px;
+      display: grid;
+      grid-template-columns: 1fr 260px;
+      gap: 20px;
+      flex: 1;
+    }
+
+    /* ── Chat Panel ── */
+    .chat-panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: var(--shadow);
+      min-height: 560px;
+    }
+
+    .chat-header {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .chat-header span {
+      font-family: 'Syne', sans-serif;
+      font-weight: 600;
+      font-size: 0.9rem;
+      color: var(--muted);
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+    }
+
+    #clearBtn {
+      background: none;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      border-radius: 8px;
+      padding: 5px 12px;
+      font-size: 0.75rem;
+      cursor: pointer;
+      font-family: 'DM Sans', sans-serif;
+      transition: all 0.2s;
+    }
+
+    #clearBtn:hover { border-color: var(--accent); color: var(--accent); }
+
+    /* ── Messages ── */
+    #messages {
+      flex: 1;
+      overflow-y: auto;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      scroll-behavior: smooth;
+    }
+
+    #messages::-webkit-scrollbar { width: 4px; }
+    #messages::-webkit-scrollbar-track { background: transparent; }
+    #messages::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+
+    .msg {
+      display: flex;
+      flex-direction: column;
+      max-width: 85%;
+      animation: slideIn 0.3s ease;
+    }
+
+    @keyframes slideIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .msg.user { align-self: flex-end; align-items: flex-end; }
+    .msg.bot  { align-self: flex-start; align-items: flex-start; }
+
+    .bubble {
+      padding: 13px 17px;
+      border-radius: 16px;
+      font-size: 0.92rem;
+      line-height: 1.6;
+      position: relative;
+    }
+
+    .msg.user .bubble {
+      background: var(--user-bg);
+      color: #fff;
+      border-bottom-right-radius: 4px;
+    }
+
+    .msg.bot .bubble {
+      background: var(--bot-bg);
+      border: 1px solid var(--border);
+      border-bottom-left-radius: 4px;
+      color: var(--text);
+    }
+
+    .meta {
+      font-size: 0.72rem;
+      color: var(--muted);
+      margin-top: 5px;
+      padding: 0 4px;
+    }
+
+    .score-badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 20px;
+      font-size: 0.68rem;
+      margin-top: 6px;
+      font-weight: 500;
+    }
+
+    .score-high   { background: rgba(45,212,160,0.15); color: var(--green); }
+    .score-medium { background: rgba(79,142,255,0.15); color: var(--accent); }
+    .score-low    { background: rgba(255,100,100,0.12); color: #ff7070; }
+
+    /* ── Typing Indicator ── */
+    .typing {
+      display: flex;
+      gap: 5px;
+      padding: 14px 18px;
+      background: var(--bot-bg);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      border-bottom-left-radius: 4px;
+      width: fit-content;
+    }
+
+    .typing span {
+      width: 7px; height: 7px;
+      background: var(--muted);
+      border-radius: 50%;
+      animation: bounce 1.2s infinite;
+    }
+
+    .typing span:nth-child(2) { animation-delay: 0.2s; }
+    .typing span:nth-child(3) { animation-delay: 0.4s; }
+
+    @keyframes bounce {
+      0%, 80%, 100% { transform: translateY(0); }
+      40%            { transform: translateY(-6px); }
+    }
+
+    /* ── Input Area ── */
+    .input-area {
+      border-top: 1px solid var(--border);
+      padding: 16px 20px;
+      display: flex;
+      gap: 10px;
+    }
+
+    #userInput {
+      flex: 1;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      color: var(--text);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.92rem;
+      padding: 12px 16px;
+      outline: none;
+      transition: border-color 0.2s;
+      resize: none;
+      height: 48px;
+      line-height: 1.4;
+    }
+
+    #userInput:focus { border-color: var(--accent); }
+    #userInput::placeholder { color: var(--muted); }
+
+    #sendBtn {
+      width: 48px; height: 48px;
+      background: linear-gradient(135deg, #4f8eff, #7b5cf0);
+      border: none;
+      border-radius: 12px;
+      color: #fff;
+      font-size: 18px;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      transition: opacity 0.2s, transform 0.1s;
+      flex-shrink: 0;
+    }
+
+    #sendBtn:hover  { opacity: 0.9; }
+    #sendBtn:active { transform: scale(0.94); }
+
+    /* ── FAQ Sidebar ── */
+    .sidebar {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .sidebar-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: var(--shadow);
+    }
+
+    .sidebar-card h3 {
+      font-family: 'Syne', sans-serif;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      margin-bottom: 14px;
+    }
+
+    .faq-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      max-height: 380px;
+      overflow-y: auto;
+    }
+
+    .faq-list::-webkit-scrollbar { width: 3px; }
+    .faq-list::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+
+    .faq-item {
+      padding: 10px 12px;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 0.82rem;
+      color: var(--muted);
+      cursor: pointer;
+      transition: all 0.2s;
+      line-height: 1.4;
+    }
+
+    .faq-item:hover {
+      border-color: var(--accent);
+      color: var(--text);
+      background: rgba(79,142,255,0.08);
+    }
+
+    /* ── Stats Card ── */
+    .stats { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+    .stat {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      text-align: center;
+    }
+
+    .stat-num {
+      font-family: 'Syne', sans-serif;
+      font-size: 1.4rem;
+      font-weight: 800;
+      color: var(--accent);
+    }
+
+    .stat-label { font-size: 0.72rem; color: var(--muted); margin-top: 2px; }
+
+    /* ── Welcome message ── */
+    .welcome {
+      text-align: center;
+      color: var(--muted);
+      padding: 32px 20px;
+    }
+
+    .welcome .icon { font-size: 3rem; margin-bottom: 12px; }
+    .welcome h2 { font-family: 'Syne', sans-serif; font-size: 1.1rem; font-weight: 700; color: var(--text); margin-bottom: 8px; }
+    .welcome p  { font-size: 0.85rem; line-height: 1.6; }
+
+    /* ── Responsive ── */
+    @media (max-width: 640px) {
+      .main { grid-template-columns: 1fr; }
+      .sidebar { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="logo">🤖</div>
+  <div class="header-text">
+    <h1>FAQ Chatbot</h1>
+    <p>NLP-powered customer support assistant</p>
+  </div>
+  <div class="status-dot">Online</div>
+</header>
+
+<div class="main">
+  <!-- Chat Panel -->
+  <div class="chat-panel">
+    <div class="chat-header">
+      <span>Conversation</span>
+      <button id="clearBtn" onclick="clearChat()">Clear</button>
+    </div>
+
+    <div id="messages">
+      <div class="welcome">
+        <div class="icon">💬</div>
+        <h2>Ask me anything!</h2>
+        <p>I can help answer questions about shipping, returns,<br>payments, and more. Try one of the suggestions →</p>
+      </div>
+    </div>
+
+    <div class="input-area">
+      <textarea id="userInput" placeholder="Type your question here…" rows="1"></textarea>
+      <button id="sendBtn" onclick="sendMessage()">➤</button>
+    </div>
+  </div>
+
+  <!-- Sidebar -->
+  <div class="sidebar">
+    <!-- Stats -->
+    <div class="sidebar-card">
+      <h3>Stats</h3>
+      <div class="stats">
+        <div class="stat">
+          <div class="stat-num" id="statFaqs">15</div>
+          <div class="stat-label">FAQs Loaded</div>
+        </div>
+        <div class="stat">
+          <div class="stat-num" id="statAsked">0</div>
+          <div class="stat-label">Questions Asked</div>
+        </div>
+        <div class="stat">
+          <div class="stat-num" id="statMatched">0</div>
+          <div class="stat-label">Matched</div>
+        </div>
+        <div class="stat">
+          <div class="stat-num" id="statRate">–</div>
+          <div class="stat-label">Match Rate</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- FAQ Suggestions -->
+    <div class="sidebar-card">
+      <h3>Suggested Questions</h3>
+      <div class="faq-list" id="faqList">
+        <div style="color: var(--muted); font-size:0.82rem;">Loading FAQs…</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  const API = 'http://localhost:5000';
+  let totalAsked = 0;
+  let totalMatched = 0;
+
+  // ── Load FAQs into sidebar ──
+  async function loadFAQs() {
+    try {
+      const res = await fetch(`${API}/api/faqs`);
+      const data = await res.json();
+      const list = document.getElementById('faqList');
+      list.innerHTML = '';
+      data.forEach(faq => {
+        const el = document.createElement('div');
+        el.className = 'faq-item';
+        el.textContent = faq.question;
+        el.onclick = () => {
+          document.getElementById('userInput').value = faq.question;
+          sendMessage();
+        };
+        list.appendChild(el);
+      });
+      document.getElementById('statFaqs').textContent = data.length;
+    } catch {
+      document.getElementById('faqList').innerHTML =
+        '<div style="color:var(--muted);font-size:0.82rem;">Could not load FAQs.<br>Make sure the server is running.</div>';
+    }
+  }
+
+  // ── Send Message ──
+  async function sendMessage() {
+    const input = document.getElementById('userInput');
+    const text = input.value.trim();
+    if (!text) return;
+
+    // Remove welcome screen if present
+    const welcome = document.querySelector('.welcome');
+    if (welcome) welcome.remove();
+
+    appendMessage('user', text);
+    input.value = '';
+    input.style.height = '48px';
+
+    const typing = appendTyping();
+    totalAsked++;
+    updateStats();
+
+    try {
+      const res = await fetch(`${API}/api/chat`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ message: text })
+      });
+      const data = await res.json();
+      typing.remove();
+
+      if (data.matched) totalMatched++;
+      updateStats();
+      appendBotMessage(data);
+
+    } catch (err) {
+      typing.remove();
+      appendBotMessage({
+        answer: '⚠️ Could not connect to the chatbot server. Please make sure app.py is running on localhost:5000.',
+        matched: false,
+        score: 0
+      });
+    }
+  }
+
+  // ── Append user message ──
+  function appendMessage(role, text) {
+    const container = document.getElementById('messages');
+    const div = document.createElement('div');
+    div.className = `msg ${role}`;
+    div.innerHTML = `
+      <div class="bubble">${escapeHtml(text)}</div>
+      <div class="meta">${new Date().toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'})}</div>
+    `;
+    container.appendChild(div);
+    container.scrollTop = container.scrollHeight;
+  }
+
+  // ── Append bot message with score badge ──
+  function appendBotMessage(data) {
+    const container = document.getElementById('messages');
+    const div = document.createElement('div');
+    div.className = 'msg bot';
+
+    let badge = '';
+    if (data.matched) {
+      const pct = Math.round(data.score * 100);
+      const cls = pct >= 50 ? 'score-high' : pct >= 25 ? 'score-medium' : 'score-low';
+      badge = `<div class="score-badge ${cls}">Match: ${pct}% — "${escapeHtml(data.matched_question || '')}"</div>`;
+    }
+
+    div.innerHTML = `
+      <div class="bubble">${escapeHtml(data.answer)}${badge}</div>
+      <div class="meta">${new Date().toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'})}</div>
+    `;
+    container.appendChild(div);
+    container.scrollTop = container.scrollHeight;
+  }
+
+  // ── Typing indicator ──
+  function appendTyping() {
+    const container = document.getElementById('messages');
+    const div = document.createElement('div');
+    div.className = 'msg bot';
+    div.innerHTML = '<div class="typing"><span></span><span></span><span></span></div>';
+    container.appendChild(div);
+    container.scrollTop = container.scrollHeight;
+    return div;
+  }
+
+  // ── Update stats panel ──
+  function updateStats() {
+    document.getElementById('statAsked').textContent = totalAsked;
+    document.getElementById('statMatched').textContent = totalMatched;
+    const rate = totalAsked ? Math.round((totalMatched / totalAsked) * 100) + '%' : '–';
+    document.getElementById('statRate').textContent = rate;
+  }
+
+  // ── Clear chat ──
+  function clearChat() {
+    const container = document.getElementById('messages');
+    container.innerHTML = `
+      <div class="welcome">
+        <div class="icon">💬</div>
+        <h2>Ask me anything!</h2>
+        <p>I can help answer questions about shipping, returns,<br>payments, and more. Try one of the suggestions →</p>
+      </div>`;
+    totalAsked = 0;
+    totalMatched = 0;
+    updateStats();
+  }
+
+  // ── HTML escape ──
+  function escapeHtml(str) {
+    return (str || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  }
+
+  // ── Enter to send, Shift+Enter for newline ──
+  document.getElementById('userInput').addEventListener('keydown', e => {
+    if (e.key === 'Enter' && !e.shiftKey) {
+      e.preventDefault();
+      sendMessage();
+    }
+  });
+
+  // ── Boot ──
+  loadFAQs();
+</script>
+</body>
+</html>
